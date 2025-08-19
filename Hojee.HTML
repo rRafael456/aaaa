@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jogo Multifuncional - Roleta, Campo Minado e Gráfico</title>
+    <style>
+        /* Seu estilo completo permanece igual */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: 
+                linear-gradient(rgba(18,18,18,0.85), rgba(31,31,31,0.85)),
+                url('https://static.vecteezy.com/ti/vetor-gratis/t2/2184738-poligono-preto-ouro-fundo-vetor.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #eee;  
+            text-align: center;
+            padding: 50px 20px;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            user-select: none;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            letter-spacing: 0.015em;
+        }
+        h1, h2 {
+            font-weight: 700;
+            color: #f0a500;
+            text-shadow: 0 0 15px #f0a500cc;
+        }
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 28px;
+        }
+        h2 {
+            font-size: 2.8rem;
+            margin-bottom: 45px;
+        }
+        #saldo {
+            font-size: 1.9rem;
+            margin-bottom: 40px;
+            font-weight: 700;
+            color: #ffda70;
+            text-shadow: 0 0 14px #ffda70cc;
+            user-select: text;
+            padding: 8px 30px;
+            border: 2px solid #f0a500;
+            border-radius: 30px;
+            box-shadow: 0 0 20px #f0a500aa;
+            width: fit-content;
+            align-self: center;
+            transition: all 0.3s ease;
+        }
+        #saldo:hover {
+            color: #ffe066;
+            box-shadow: 0 0 40px #ffe066dd;
+            border-color: #ffe066;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(30,30,30,0.8);
+            padding: 30px 40px 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 40px #f0a500cc;
+            user-select: none;
+            transition: box-shadow 0.3s ease;
+            margin-bottom: 60px;
+        }
+        .container:focus-within {
+            box-shadow: 0 0 60px #ffda70ff;
+        }
+        .roleta-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 0 auto 35px;
+            border-radius: 50%;
+            border: 14px solid #f0a500;
+            overflow: hidden;
+            box-shadow: 0 0 30px #f0a500cc, inset 0 0 12px #f0a500aa;
+            background: #212121;
+            transition: box-shadow 0.4s ease;
+        }
+        .roleta-container:hover {
+            box-shadow: 0 0 50px #ffe066ff, inset 0 0 25px #ffe066cc;
+        }
+        .roleta {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background-image: conic-gradient(
+                #f44336 0% 12.5%,    
+                #2196f3 12.5% 25%,   
+                #4caf50 25% 37.5%,   
+                #ffeb3b 37.5% 50%,   
+                #9c27b0 50% 62.5%,   
+                #00bcd4 62.5% 75%,   
+                #ff9800 75% 87.5%,   
+                #e91e63 87.5% 100%   
+            );
+            transition: transform 3s ease-out;
+            transform-origin: center center;
+            box-shadow: inset 0 0 25px #000000bb;
+            will-change: transform;
+            filter: drop-shadow(0 0 2px #000000dd);
+        }
+        .ponteiro {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-bottom: 40px solid #f0a500;
+            transform: translateX(-50%);
+            filter: drop-shadow(0 0 10px #f0a500db);
+            cursor: default;
+            animation: brilhoPonteiro 2.5s infinite ease-in-out alternate;
+            z-index: 20;
+            border-radius: 6px 6px 0 0;
+            transition: filter 0.3s ease;
+        }
+        @keyframes brilhoPonteiro {
+            0% {
+                filter: drop-shadow(0 0 8px #f0a500bb);
+            }
+            100% {
+                filter: drop-shadow(0 0 22px #f0a500ff);
+            }
+        }
+        input[type="number"] {
+            margin-top: 20px;
+            padding: 14px 20px;
+            font-size: 20px;
+            border-radius: 10px;
+            border: 2px solid #f0a500;
+            color: #121212;
+            background-color: #fff;
+            width: 320px;
+            max-width: 90vw;
+            font-weight: 700;
+            text-align: center;
+            box-shadow: inset 0 0 12px #f0a50088;
+            outline: none;
+            transition: box-shadow 0.3s ease;
+            user-select: text;
+        }
+        input[type="number"]:focus {
+            box-shadow: 0 0 28px #f0a500dd inset;
+        }
+        @media screen and (max-width: 400px) {
+            .roleta-container {
+                width: 260px;
+                height: 260px;
+            }
+            input[type="number"] {
+                width: 200px;
+            }
+            #resultado {
+                min-width: 260px;
+            }
+        }
+        button {
+            background-color: #f0a500;
+            color: #121212;
+            font-weight: 700;
+            font-size: 20px;
+            cursor: pointer;
+            border: none;
+            border-radius: 12px;
+            padding: 16px 48px;
+            box-shadow: 0 5px 20px #f0a500cc;
+            transition: background-color 0.4s, box-shadow 0.4s, transform 0.15s;
+            user-select: none;
+            margin-top: 25px;
+        }
+        button:hover:not(:disabled) {
+            background-color: #fbce57;
+            box-shadow: 0 8px 30px #fbce57ee;
+            transform: scale(1.05);
+        }
+        button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+        button:disabled {
+            background-color: #555 !important;
+            cursor: not-allowed;
+            box-shadow: none !important;
+            color: #aaa !important;
+            transform: none !important;
+        }
+        #resultado {
+            font-size: 1.6rem;
+            margin-top: 35px;
+            color: #ffe066;
+            text-shadow: 0 0 16px #ffe066cc;
+            min-height: 2.4rem;
+            font-weight: 700;
+            min-width: 320px;
+            user-select: text;
+            transition: color 0.4s ease;
+        }
+        #intro {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: #121212cc;
+            color: #f0a500;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            font-weight: 700;
+            font-size: 3rem;
+            text-shadow: 0 0 20px #f0a500cc;
+            user-select: none;
+            padding: 30px 40px;
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 0 60px #f0a500cc inset;
+        }
+        #intro button {
+            margin-top: 50px;
+            padding: 16px 52px;
+            font-size: 2rem;
+            font-weight: 700;
+            background: transparent;
+            border: 4px solid #f0a500;
+            color: #f0a500;
+            border-radius: 18px;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s, box-shadow 0.3s;
+            box-shadow: 0 0 18px #f0a500cc;
+            user-select: none;
+        }
+        #intro button:hover {
+            background-color: #f0a500;
+            color: #121212;
+            box-shadow: 0 0 40px #ffda70ff;
+        }
+        #game-options {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: #121212cc;
+            color: #f0a500;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 30px;
+            user-select: none;
+            border-radius: 24px;
+            box-shadow: 0 0 80px #f0a500cc inset;
+            backdrop-filter: blur(12px);
+        }
+        #game-options h2 {
+            font-size: 3rem;
+            margin-bottom: 50px;
+            text-shadow: 0 0 20px #f0a500cc;
+        }
+        .game-button {
+            background-color: transparent;
+            border: 4px solid #f0a500;
+            color: #f0a500;
+            font-weight: 700;
+            font-size: 2rem;
+            padding: 18px 64px;
+            margin: 15px 0;
+            border-radius: 18px;
+            cursor: pointer;
+            box-shadow: 0 0 18px #f0a500bb;
+            transition: background-color 0.3s, color 0.3s, box-shadow 0.3s, transform 0.2s;
+            width: 320px;
+            max-width: 90vw;
+            text-shadow: 0 0 8px #f0a500cc;
+            user-select: none;
+        }
+        .game-button:hover {
+            background-color: #f0a500;
+            color: #121212;
+            box-shadow: 0 0 50px #ffda70ff;
+            transform: scale(1.06);
+        }
+        .game-button:active {
+            transform: scale(0.98);
+        }
+        .game-button:disabled {
+            color: #555;
+            border-color: #555;
+            box-shadow: none;
+            cursor: default;
+            transform: none;
+        }
+        .confete, .raiva-emoji {
+            position: fixed;
+            pointer-events: none;
+            user-select: none;
+            z-index: 10001;
+            font-size: 22px;
+            opacity: 0.9;
+            will-change: transform, opacity;
+        }
+        .confete {
+            animation: confete-queda linear forwards;
+        }
+        @keyframes confete-queda {
+            0% {
+                opacity: 0.9;
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+        .raiva-emoji {
+            font-size: 28px;
+            animation: raiva-queda linear forwards;
+        }
+        @keyframes raiva-queda {
+            0% {
+                opacity: 0.9;
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(-360deg);
+            }
+        }
+        #campo-minado-container {
+            display: none;
+            max-width: 800px;
+            margin: 0 auto 40px;
+            user-select: none;
+            background: rgba(30,30,30,0.85);
+            padding: 32px 38px 42px;
+            border-radius: 22px;
+            box-shadow: 0 0 50px #f0a500cc;
+            transition: box-shadow 0.3s;
+        }
+        #campo-minado-container:focus-within {
+            box-shadow: 0 0 70px #ffda70ff;
+        }
+        #campo-minado-title {
+            font-weight: 700;
+            font-size: 2.8rem;
+            color: #f0a500;
+            margin-bottom: 30px;
+            text-shadow: 0 0 15px #f0a500cc;
+        }
+        #grid {
+            display: grid;
+            grid-template-columns: repeat(5, 100px);
+            grid-gap: 12px;
+            justify-content: center;
+        }
+        .square {
+            width: 100px;
+            height: 100px;
+            background-color: #222;
+            border: 3px solid #f0a500;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.4rem;
+            cursor: pointer;
+            transition: background-color 0.3s, box-shadow 0.25s;
+            color: #eee;
+            user-select: none;
+            box-shadow: 0 0 12px #f0a500aa inset;
+        }
+        .square:hover {
+            background-color: #3d3d3d;
+            box-shadow: 0 0 20px #f0a500cc inset;
+        }
+        .revealed {
+            cursor: default;
+            pointer-events: none;
+            box-shadow: none !important;
+        }
+        .bomba {
+            background-color: #c0392b;
+            color: white;
+            box-shadow: 0 0 18px #c0392bdd inset !important;
+        }
+        .diamante {
+            background-color: #27ae60;
+            color: white;
+            box-shadow: 0 0 18px #27ae60dd inset !important;
+        }
+        #resultado-campo {
+            font-size: 1.6rem;
+            margin-top: 28px;
+            color: #ffe066;
+            min-height: 2.2rem;
+            font-weight: 700;
+            min-width: 320px;
+            text-shadow: 0 0 15px #ffe066cc;
+            user-select: none;
+        }
+        #aposta-campo {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #ffdc72;
+            font-weight: 700;
+            text-shadow: 0 0 10px #ffe066bb;
+            user-select: none;
+        }
+        #reiniciar-campo, #voltar-campo {
+            width: 180px;
+            margin: 20px 15px 0;
+            padding: 14px 0;
+            font-size: 1.3rem;
+            border-radius: 16px;
+        }
+        #roleta-button, #voltar-roleta {
+            width: 180px;
+            margin: 20px 15px 0;
+            padding: 14px 0;
+            border-radius: 16px;
+        }
+        @media screen and (max-width: 430px) {
+            #campo-minado-container {
+                padding: 24px 20px 30px;
+            }
+            .square {
+                width: 80px;
+                height: 80px;
+                font-size: 1.9rem;
+            }
+            #grid {
+                grid-template-columns: repeat(5, 80px);
+                grid-gap: 8px;
+            }
+            button, input[type="number"] {
+                font-size: 18px;
+                padding: 12px 30px;
+                width: 100%;
+                max-width: 320px;
+            }
+            #roleta-button, #voltar-roleta,
+            #reiniciar-campo, #voltar-campo {
+                width: 100%;
+                margin: 15px 0 0;
+            }
+        }
+        #grafico-container {
+            display: none;
+            max-width: 800px;
+            margin: 0 auto 40px;
+            user-select: none;
+            background: rgba(30,30,30,0.85);
+            padding: 32px 38px 42px;
+            border-radius: 22px;
+            box-shadow: 0 0 50px #f0a500cc;
+            transition: box-shadow 0.3s;
+        }
+        #grafico-container:focus-within {
+            box-shadow: 0 0 70px #ffda70ff;
+        }
+        #grafico-title {
+            font-weight: 700;
+            font-size: 2.8rem;
+            margin-bottom: 30px;
+            text-shadow: 0 0 15px #f0a500cc;
+        }
+        #grafico {
+            width: 100%;
+            height: 300px;
+            background-color: #212121;
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            box-shadow: 0 0 20px #f0a500cc;
+            margin-bottom: 15px;
+        }
+        #linha-grafico {
+            position: absolute;
+            bottom: 0;
+            left: 10%;
+            width: 80%;
+            height: 0%;
+            background: linear-gradient(180deg, #ffda70, #f0a500);
+            border-radius: 8px 8px 0 0;
+            box-shadow: 0 0 20px #f0a500cc inset;
+            transition: height 2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            color: #121212;
+            font-weight: 700;
+            font-size: 1.7rem;
+            user-select: none;
+            text-shadow: 0 0 8px #f0a500cc;
+        }
+        #linha-grafico.multiplicador {
+            color: #121212;
+        }
+        #aposta-grafico {
+            margin-top: 20px;
+            padding: 14px 20px;
+            font-size: 20px;
+            border-radius: 10px;
+            border: 2px solid #f0a500;
+            color: #121212;
+            background-color: #fff;
+            width: 320px;
+            max-width: 90vw;
+            font-weight: 700;
+            text-align: center;
+            box-shadow: inset 0 0 12px #f0a50088;
+            outline: none;
+            transition: box-shadow 0.3s ease;
+            user-select: text;
+        }
+        #aposta-grafico:focus {
+            box-shadow: 0 0 28px #f0a500dd inset;
+        }
+        #resultado-grafico {
+            font-size: 1.6rem;
+            margin-top: 35px;
+            color: #ffe066;
+            text-shadow: 0 0 16px #ffe066cc;
+            min-height: 2.4rem;
+            font-weight: 700;
+            min-width: 320px;
+            user-select: text;
+            transition: color 0.4s ease;
+        }
+    </style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div id="intro-title">Bem-vindo ao Jogo GD</div>
+    <button id="start-button" aria-label="Iniciar">Começar</button>
+</div>
+
+<!-- OPÇÕES DE JOGO -->
+<div id="game-options" role="dialog" aria-modal="true" aria-labelledby="options-title">
+    <h2 id="options-title">Escolha seu jogo</h2>
+    <button id="game-roleta" class="game-button" aria-label="Jogo da Roleta GD">1. Roleta</button>
+    <button id="game-minado" class="game-button" aria-label="Jogo Campo Minado GD">2. Campo Minado</button>
+    <button id="game-grafico" class="game-button" aria-label="Jogo Gráfico GD">3. Gráfico</button>
+</div>
+
+<!-- SALDO -->
+<div id="saldo">Saldo: 1000 GD</div>
+
+<!-- CONTAINER DA ROLETA -->
+<div class="container" id="roleta-container" style="display:none;">
+    <h1>Jogo de Apostas - Roleta</h1>
+    <div class="roleta-container">
+        <div class="ponteiro" id="ponteiro"></div>
+        <div id="roleta" class="roleta"></div>
+    </div>
+    <input type="number" id="aposta" min="1" max="100" value="100" placeholder="Valor da aposta" disabled>
+    <button id="roleta-button" disabled>Girar a Roleta!</button>
+    <button id="voltar-roleta" class="game-button" style="margin-top: 20px;">Voltar</button>
+    <div id="resultado"></div>
+</div>
+
+<!-- CAMPO MINADO -->
+<div id="campo-minado-container" style="display:none;">
+    <h1 id="campo-minado-title">Jogo Campo Minado</h1>
+    <div id="aposta-campo">Aposta fixa: 200 GD</div>
+    <div id="grid"></div>
+    <div id="resultado-campo"></div>
+    <button id="reiniciar-campo" class="game-button">Reiniciar</button>
+    <button id="voltar-campo" class="game-button">Voltar</button>
+</div>
+
+<!-- GRÁFICO -->
+<div id="grafico-container" style="display:none;">
+    <h1 id="grafico-title">Jogo de Apostas - Gráfico</h1>
+    <div id="grafico">
+        <div class="linha" id="linha-grafico"></div>
+    </div>
+    <input type="number" id="aposta-grafico" min="1" max="100" value="100" placeholder="Valor da aposta">
+    <button id="grafico-button">Apostar!</button>
+    <div id="resultado-grafico"></div>
+    <button id="voltar-grafico" class="game-button" style="margin-top: 20px;">Voltar</button>
+</div>
+
+<!-- ÁUDIO -->
+<audio id="audio-click" src="https://freesound.org/data/previews/109/109662_945474-lq.mp3"  preload="auto"></audio>
+<audio id="audio-win" src="https://freesound.org/data/previews/276/276020_5121236-lq.mp3"  preload="auto"></audio>
+<audio id="audio-lose" src="https://freesound.org/data/previews/217/217997_4027250-lq.mp3"  preload="auto"></audio>
+
+<script>
+    // Estado compartilhado
+    let saldo = 1000;
+    const saldoElement = document.getElementById('saldo');
+    function atualizarSaldo() {
+        saldoElement.textContent = `Saldo: ${saldo.toFixed(2)} GD`;
+    }
+    atualizarSaldo();
+
+    // Elementos do DOM
+    const intro = document.getElementById('intro');
+    const startButton = document.getElementById('start-button');
+    const gameOptions = document.getElementById('game-options');
+    const gameRoletaBtn = document.getElementById('game-roleta');
+    const gameMinadoBtn = document.getElementById('game-minado');
+    const gameGraficoBtn = document.getElementById('game-grafico');
+    const roletaContainer = document.getElementById('roleta-container');
+    const campoMinadoContainer = document.getElementById('campo-minado-container');
+    const graficoContainer = document.getElementById('grafico-container');
+    const apostaElement = document.getElementById('aposta');
+    const roletaButton = document.getElementById('roleta-button');
+    const resultadoElement = document.getElementById('resultado');
+    const voltarRoletaBtn = document.getElementById('voltar-roleta');
+    const gridElement = document.getElementById('grid');
+    const resultadoCampoElement = document.getElementById('resultado-campo');
+    const reiniciarCampoBtn = document.getElementById('reiniciar-campo');
+    const voltarCampoBtn = document.getElementById('voltar-campo');
+    const apostaGraficoElement = document.getElementById('aposta-grafico');
+    const graficoButton = document.getElementById('grafico-button');
+    const resultadoGraficoElement = document.getElementById('resultado-grafico');
+    const voltarGraficoBtn = document.getElementById('voltar-grafico');
+    const linhaGrafico = document.getElementById('linha-grafico');
+    const audioClick = document.getElementById('audio-click');
+    const audioWin = document.getElementById('audio-win');
+    const audioLose = document.getElementById('audio-lose');
+
+    function playAudio(audio) {
+        if (audio) {
+            audio.currentTime = 0;
+            audio.play();
+        }
+    }
+
+    // Intro e Menu
+    startButton.addEventListener('click', () => {
+        playAudio(audioClick);
+        intro.style.display = 'none';
+        gameOptions.style.display = 'flex';
+    });
+
+    // Seleção dos jogos
+    gameRoletaBtn.addEventListener('click', () => {
+        playAudio(audioClick);
+        gameOptions.style.display = 'none';
+        roletaContainer.style.display = 'block';
+        campoMinadoContainer.style.display = 'none';
+        graficoContainer.style.display = 'none';
+        apostaElement.disabled = false;
+        roletaButton.disabled = false;
+        apostaElement.focus();
+        resultadoElement.textContent = '';
+    });
+
+    gameMinadoBtn.addEventListener('click', () => {
+        playAudio(audioClick);
+        if(saldo < 200) {
+            alert('Saldo insuficiente para iniciar o Campo Minado. Você precisa de pelo menos 200 GD.');
+            return;
+        }
+        gameOptions.style.display = 'none';
+        roletaContainer.style.display = 'none';
+        campoMinadoContainer.style.display = 'block';
+        graficoContainer.style.display = 'none';
+        iniciarCampoMinado();
+    });
+
+    gameGraficoBtn.addEventListener('click', () => {
+        playAudio(audioClick);
+        gameOptions.style.display = 'none';
+        roletaContainer.style.display = 'none';
+        campoMinadoContainer.style.display = 'none';
+        graficoContainer.style.display = 'block';
+        apostaGraficoElement.focus();
+        resultadoGraficoElement.textContent = '';
+        linhaGrafico.style.height = '0%';
+        linhaGrafico.textContent = '';
+    });
+
+    // Voltar
+    voltarRoletaBtn.addEventListener('click', () => {
+        playAudio(audioClick);
+        roletaButton.disabled = true;
+        apostaElement.disabled = true;
+        roletaContainer.style.display = 'none';
+        gameOptions.style.display = 'flex';
+        resultadoElement.textContent = '';
+    });
+
+    voltarCampoBtn.addEventListener('click', () => {
+        playAudio(audioClick);
+        campoMinadoContainer.style.display = 'none';
+        gameOptions.style.display = 'flex';
+        resultadoCampoElement.textContent = '';
+    });
+
+    voltarGraficoBtn.addEventListener('click', () => {
+        playAudio(audioClick);
+        graficoContainer.style.display = 'none';
+        gameOptions.style.display = 'flex';
+        resultadoGraficoElement.textContent = '';
+        linhaGrafico.style.height = '0%';
+        linhaGrafico.textContent = '';
+    });
+
+    // Roleta
+    let girando = false;
+    function atualizarSaldoRoleta() {
+        saldoElement.textContent = `Saldo: ${saldo.toFixed(2)} GD`;
+    }
+
+    roletaButton.addEventListener('click', () => {
+        if (girando) return;
+        let aposta = parseFloat(apostaElement.value);
+
+        if (isNaN(aposta) || aposta <= 0 || aposta > saldo) {
+            resultadoElement.textContent = 'Aposta inválida.';
+            return;
+        }
+
+        girando = true;
+        playAudio(audioClick);
+        resultadoElement.textContent = 'Girando...';
+        roletaButton.disabled = true;
+        apostaElement.disabled = true;
+
+        saldo -= aposta;
+        atualizarSaldoRoleta();
+
+        const giroFinal = Math.floor(Math.random() * 360) + 3600;
+
+        const roleta = document.getElementById('roleta');
+        roleta.style.transition = 'none';
+        roleta.style.transform = 'rotate(0deg)';
+        void roleta.offsetWidth;
+        roleta.style.transition = 'transform 3s cubic-bezier(0.33, 1, 0.68, 1)';
+        roleta.style.transform = `rotate(${giroFinal}deg)`;
+
+        setTimeout(() => {
+            girando = false;
+            roletaButton.disabled = false;
+            apostaElement.disabled = false;
+
+            let anguloFinal = giroFinal % 360;
+            const resultado = Math.floor(anguloFinal / 45); // 8 divisões
+            let ganho = 0;
+
+            switch(resultado) {
+                case 0:
+                    ganho = aposta * 3;
+                    resultadoElement.textContent = `🎉 Você ganhou ${ganho.toFixed(2)} GD! (3x) Excelente!`;
+                    saldo += ganho;
+                    mostrarConfetes();
+                    playAudio(audioWin);
+                    break;
+                case 1:
+                    ganho = aposta * 1.5;
+                    resultadoElement.textContent = `🎉 Você ganhou ${ganho.toFixed(2)} GD! (1.5x) Bom!`;
+                    saldo += ganho;
+                    mostrarConfetes();
+                    playAudio(audioWin);
+                    break;
+                default:
+                    resultadoElement.textContent = `💥 Você perdeu ${aposta.toFixed(2)} GD. Tente novamente.`;
+                    playAudio(audioLose);
+                    break;
+            }
+            atualizarSaldoRoleta();
+            if (saldo <= 0) {
+                resultadoElement.textContent = 'Você ficou sem saldo! Fim de jogo.';
+                roletaButton.disabled = true;
+                apostaElement.disabled = true;
+            }
+        }, 3100);
+    });
+
+    // Campo Minado
+    let diamantesEncontrados = 0;
+    const totalDiamantes = 24;
+    const quadradosTotal = 25;
+    let campoMinadoJogado = false;
+
+    function iniciarCampoMinado() {
+        resultadoCampoElement.textContent = '';
+        diamantesEncontrados = 0;
+        campoMinadoJogado = false;
+        saldo -= 200;
+        atualizarSaldo();
+        if(saldo < 0) saldo = 0;
+        gridElement.innerHTML = '';
+
+        const quadrados = Array(totalDiamantes).fill('diamante').concat('bomba');
+        const embaralhados = quadrados.sort(() => Math.random() - 0.5);
+        embaralhados.forEach(tipo => {
+            const square = document.createElement('div');
+            square.classList.add('square');
+            square.dataset.tipo = tipo;
+            square.setAttribute('role', 'button');
+            square.setAttribute('tabindex', '0');
+            square.setAttribute('aria-pressed', 'false');
+            square.addEventListener('click', () => revelarQuadrado(square));
+            square.addEventListener('keydown', (e) => {
+                if(e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    revelarQuadrado(square);
+                }
+            });
+            gridElement.appendChild(square);
+        });
+    }
+
+    function revelarQuadrado(square) {
+        if (square.classList.contains('revealed') || campoMinadoJogado) return;
+        square.classList.add('revealed');
+        square.setAttribute('aria-pressed', 'true');
+        const tipo = square.dataset.tipo;
+
+        if (tipo === 'diamante') {
+            square.classList.add('diamante');
+            square.textContent = '💎';
+            diamantesEncontrados++;
+            playAudio(audioWin);
+
+            if (diamantesEncontrados === totalDiamantes) {
+                resultadoCampoElement.textContent = '🎉 Parabéns! Você encontrou todos os diamantes!';
+                campoMinadoJogado = true;
+                saldo += 800;
+                atualizarSaldo();
+                mostrarConfetes();
+            }
+        } else {
+            square.classList.add('bomba');
+            square.textContent = '💣';
+            resultadoCampoElement.textContent = '💥 Você clicou na bomba! Perdeu tudo!';
+            campoMinadoJogado = true;
+            playAudio(audioLose);
+            mostrarRaiva();
+
+            const squares = document.querySelectorAll('.square');
+            squares.forEach(sq => {
+                sq.classList.add('revealed');
+                sq.textContent = sq.dataset.tipo === 'diamante' ? '💎' : '💣';
+            });
+        }
+    }
+
+    reiniciarCampoBtn.addEventListener('click', () => {
+        playAudio(audioClick);
+        iniciarCampoMinado();
+    });
+
+    // Gráfico
+    graficoButton.addEventListener('click', () => {
+        let aposta = parseFloat(apostaGraficoElement.value);
+        if (isNaN(aposta) || aposta <= 0 || aposta > saldo) {
+            resultadoGraficoElement.textContent = 'Aposta inválida.';
+            return;
+        }
+
+        playAudio(audioClick);
+        saldo -= aposta;
+        atualizarSaldo();
+        resultadoGraficoElement.textContent = 'Esperando resultado...';
+        linhaGrafico.style.transition = 'none';
+        linhaGrafico.style.height = '0%';
+        linhaGrafico.textContent = '';
+        linhaGrafico.classList.remove('multiplicador');
+        void linhaGrafico.offsetWidth;
+
+        const sobe = Math.random() < 0.65;
+        let multiplicador = sobe ? 1 + Math.random() * 2 : Math.random();
+        let altura = (multiplicador / 3) * 100;
+        if (altura < 5) altura = 5;
+
+        setTimeout(() => {
+            linhaGrafico.style.transition = 'height 3s cubic-bezier(0.4,0,0.2,1)';
+            linhaGrafico.style.height = `${altura}%`;
+        }, 100);
+
+        let intervalCount = 0;
+        const maxIntervals = 10;
+        const animInterval = setInterval(() => {
+            intervalCount++;
+            if (intervalCount > maxIntervals) {
+                clearInterval(animInterval);
+                return;
+            }
+            let valorAtual = sobe ? 1 + (intervalCount / maxIntervals) * (multiplicador - 1) : multiplicador * (intervalCount / maxIntervals);
+            linhaGrafico.textContent = valorAtual.toFixed(2) + 'x';
+            linhaGrafico.classList.add('multiplicador');
+        }, 300);
+
+        setTimeout(() => {
+            clearInterval(animInterval);
+            linhaGrafico.textContent = multiplicador.toFixed(2) + 'x';
+
+            let ganho = sobe ? aposta * multiplicador : 0;
+            if (ganho > 0) {
+                resultadoGraficoElement.textContent = `🎉 Você ganhou ${ganho.toFixed(2)} GD! (${multiplicador.toFixed(2)}x) Excelente!`;
+                saldo += ganho;
+                atualizarSaldo();
+                mostrarConfetes();
+                playAudio(audioWin);
+            } else {
+                resultadoGraficoElement.textContent = `😭 Você perdeu ${aposta.toFixed(2)} GD. Tente novamente.`;
+                playAudio(audioLose);
+                mostrarRaiva();
+            }
+        }, 3100);
+
+        graficoButton.disabled = true;
+        apostaGraficoElement.disabled = true;
+    });
+
+    // Confetes e Emojis
+    function criarConfete() {
+        const confete = document.createElement('div');
+        confete.className = 'confete';
+        confete.style.left = Math.random() * 100 + 'vw';
+        confete.style.top = '-30px';
+        confete.style.fontSize = (12 + Math.random() * 18) + 'px';
+        confete.style.animationDuration = (2 + Math.random() * 2) + 's';
+        confete.style.transform = `rotate(${Math.random() * 360}deg)`;
+        confete.textContent = '🎉';
+        document.body.appendChild(confete);
+        setTimeout(() => confete.remove(), 3000);
+    }
+
+    function mostrarConfetes() {
+        for (let i = 0; i < 30; i++) {
+            setTimeout(criarConfete, i * 100);
+        }
+    }
+
+    function criarRaivaEmoji() {
+        const emoji = document.createElement('div');
+        emoji.className = 'raiva-emoji';
+        emoji.textContent = ['😡', '🤬', '👿', '🔥', '💢'][Math.floor(Math.random() * 5)];
+        emoji.style.left = Math.random() * 100 + 'vw';
+        emoji.style.top = '-30px';
+        emoji.style.fontSize = (24 + Math.random() * 20) + 'px';
+        emoji.style.animationDuration = (2 + Math.random() * 2) + 's';
+        emoji.style.transform = `rotate(${Math.random() * 360}deg)`;
+        document.body.appendChild(emoji);
+        setTimeout(() => emoji.remove(), 3000);
+    }
+
+    function mostrarRaiva() {
+        for (let i = 0; i < 25; i++) {
+            setTimeout(criarRaivaEmoji, i * 120);
+        }
+    }
+
+    // Inicialização
+    startButton.addEventListener('click', () => {
+        intro.style.display = 'none';
+        gameOptions.style.display = 'flex';
+    });
+
+    // Reinicia o campo minado
+    reiniciarCampoBtn.addEventListener('click', () => {
+        iniciarCampoMinado();
+    });
+
+    // Função global para atualizar o saldo
+    function atualizarSaldo() {
+        saldoElement.textContent = `Saldo: ${saldo.toFixed(2)} GD`;
+    }
+
+    // Carregar dados salvos
+    window.addEventListener("load", () => {
+        const dados = localStorage.getItem("jogo-progresso");
+        if (dados) {
+            const data = JSON.parse(dados);
+            saldo = data.saldo || 1000;
+            skinsDesbloqueadas = data.skinsDesbloqueadas || [];
+            skinAtiva = data.skinAtiva || null;
+            renderizarInventario();
+            atualizarSaldo();
+        }
+    });
+
+    // Salvar dados
+    window.addEventListener("beforeunload", () => {
+        const dados = {
+            saldo,
+            skinsDesbloqueadas,
+            skinAtiva
+        };
+        localStorage.setItem("jogo-progresso", JSON.stringify(dados));
+    });
+</script>
+</body>
+</html>
